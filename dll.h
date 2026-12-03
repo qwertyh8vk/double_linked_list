@@ -13,7 +13,7 @@
 #define FREE_POISON_VALUE    1337
 #define FREE_POISON_INDEX    6969
 #define PTR_POISON           (double_linked_list *)0x111010DEC
-#define NO_MORE_FREE           5252
+#define NO_MORE_FREE         5252
 
 #define MAX_SVG_NAMESIZE     64
 
@@ -24,15 +24,18 @@
 #define CYAN 	"\033[36m"	
 #define RESET	"\033[0m"
 
+#define FPRINTF_MACROS(class, CLASS) \
+fprintf(file_pointer, "\t\t\t<tr class= \"" #class "\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], #CLASS);
+
 typedef struct       node node;
 typedef double       NODE_DATA_TYPE;
 typedef unsigned int LIST_SIZE_TYPE;
 
 const LIST_SIZE_TYPE SIZE_OF_LIST = 12;
 
-const char*          HTML_FILENAME = "dump.html";
-const char*          CSS_FILENAME  = "dumpstyle.css";
-const char*          LOG_DIRNAME   = "dump_logs";
+#define HTML_FILENAME "dump.html"
+#define CSS_FILENAME  "dumpstyle.css"
+#define LOG_DIRNAME   "dump_logs"
 
 struct double_linked_list {
 

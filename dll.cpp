@@ -1,44 +1,5 @@
 #include "dll.h"
 
-// TODO - добавить HEAD
-// TODO - перенести last free на poison index NULL_RIGHT
-// REVIEW - в остальном всё готово
-
-int main () {
-    double_linked_list dll = {};
-    potential_error    set_default_setting_status = set_default_settings(&dll);
-
-    if (set_default_setting_status == OK) {
-        insert_in_end(&dll, 10);                       // ячейка 1
-        insert_in_end(&dll, 20);                       // ячейка 2
-        insert_in_end(&dll, 30);                       // ячейка 3
-        insert_in_beginning(&dll, 5);                  // ячейка 4
-        insert_in_beginning(&dll, 1);                  // ячейка 5
-        insert_in_end(&dll, 40);                       // ячейка 6
-        insert_after_wp_logical(&dll, 3, 25);
-    }
-    const char* dot_workfile = "list_dump.dot";
-    char svg_name[MAX_SVG_NAMESIZE] = {};
-
-    potential_error export_status = export_to_dot(&dll, dot_workfile);
-
-    if (export_status == OK) {
-        int build_svg_status = build_svg(dot_workfile, svg_name);
-        printf("build_svg_status: %d\n", build_svg_status);
-        if (build_svg_status != 0) { return build_svg_status; }
-
-        potential_error make_html_status = OK;
-        for (int i = 0; i < 5; i++) { make_html_status = make_html(HTML_FILENAME, LOG_DIRNAME, svg_name, dll); }
-        if (make_html_status != 0)  { return -1; }
-    }
-
-    else {
-        return -2;
-    }
-
-    return 0;
-}
-
 potential_error set_default_settings(double_linked_list*  ptr_on_dll) {
     assert(ptr_on_dll != NULL);
 
@@ -139,7 +100,7 @@ potential_error delete_on_wp(double_linked_list* ptr_on_dll, LIST_SIZE_TYPE wish
     return OK;
 }
 
-// NOTE - это вставка по логическому индексус
+// NOTE - это вставка по логическому индексу
 // ->
 potential_error insert_after_wp_logical(double_linked_list* ptr_on_dll, LIST_SIZE_TYPE wished_index, NODE_DATA_TYPE element) {
     // Эта функция должна являться оберткой над уже существующей функцией вставки по индексу
@@ -231,6 +192,8 @@ potential_error destroy_double_linked_list(double_linked_list** double_linked_li
 potential_error console_basic_dump(double_linked_list* ptr_on_dll) {
     return OK;
 }
+
+// TODO - такой же сплит
 
 potential_error export_to_dot(double_linked_list* ptr_on_dll, const char* dot_filename) {
     FILE* file_pointer = fopen(dot_filename, "w");
@@ -326,30 +289,33 @@ int build_svg(const char* dot_file, char* svg_name) {
     return system(terminal_line);
 }
 
+//TODO - сплит в 3 кавычки
+
 potential_error fill_table_rows(FILE* file_pointer, double_linked_list ptr_on_dll) {
     for (LIST_SIZE_TYPE i = 0; i < SIZE_OF_LIST; i++) {
+
         if (i == 0) {
-           fprintf(file_pointer, "\t\t\t<tr class= \"service\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "SERVICE");
+           FPRINTF_MACROS(service, SERVICE);
         }
 
         else if ((ptr_on_dll.previous_index)[i] != FREE_POISON_INDEX && (ptr_on_dll.next_index[i]) == 0) {
-            fprintf(file_pointer, "\t\t\t<tr class= \"last\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "TAIL");
+            FPRINTF_MACROS(last, TAIL);
         }
 
         else if ((ptr_on_dll.previous_index)[i] != FREE_POISON_INDEX && (ptr_on_dll.previous_index[i]) == 0) {
-            fprintf(file_pointer, "\t\t\t<tr class= \"listhead\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "HEAD");
+            FPRINTF_MACROS(listhead, HEAD);
         }
 
         else if ((ptr_on_dll.previous_index)[i] != FREE_POISON_INDEX && (ptr_on_dll.next_index[i]) != 0) {
-            fprintf(file_pointer, "\t\t\t<tr class= \"default\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "IN WORK");
+            FPRINTF_MACROS(default_elem, IN WORK);
         }
 
         else if ((ptr_on_dll.previous_index)[i] == FREE_POISON_INDEX && (ptr_on_dll.next_index)[i] == NO_MORE_FREE) {
-            fprintf(file_pointer, "\t\t\t<tr class= \"last_free\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "LAST FREE");
+            FPRINTF_MACROS(last_free, LAST FREE);
         }
 
         else if ((ptr_on_dll.previous_index)[i] == FREE_POISON_INDEX && (ptr_on_dll.next_index)[i] != NO_MORE_FREE) {
-            fprintf(file_pointer, "\t\t\t<tr class= \"free\">\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%u</td>\n\t\t\t\t<td>%s</td>\n\t\t\t</tr>\n", i, (ptr_on_dll.previous_index)[i], (ptr_on_dll.next_index)[i], "FREE");
+            FPRINTF_MACROS(free_elem, FREE);
         }
     }
 
@@ -374,13 +340,17 @@ potential_error make_html(const char* filename, const char* svg_path, const char
     }
 
     fprintf(file_pointer, "\t<div class=\"dump\">\n\t\t<h3 class = \"dump_h3\">Dump number %d</h3>\n", dump_counter);
-    fprintf(file_pointer, "\t\t<table class=\"dump_table\">\n\t\t\t<tr class = \"tr_header\">\n\t\t\t\t<td><b>Ram Index</b></td>\n\t\t\t\t<td><b>Previous</b></td>\n\t\t\t\t<td><b>Next</b></td>\n\t\t\t\t<td><b>Status</b></td>\n\t\t\t</tr>\n");
+    fprintf(file_pointer, "\t\t<table class=\"dump_table\">\n\t\t\t<tr class = \"tr_header\">"
+                          "\n\t\t\t\t<td><b>Ram Index</b></td>\n\t\t\t\t<td><b>Previous</b></td>"
+                          "\n\t\t\t\t<td><b>Next</b></td>\n\t\t\t\t<td><b>Status</b></td>\n\t\t\t</tr>\n");
     
     potential_error fill_table_rows_status = fill_table_rows(file_pointer, ptr_on_dll);
     if (fill_table_rows_status != OK) { return fill_table_rows_status; }
     
     fprintf(file_pointer, "\t\t</table>\n");
-    fprintf(file_pointer, "\t\t<img src=\"%s/%s\" alt=\"Dump %d\" width=\"1440\" height=\"480\">\n", svg_path, svg_name, dump_counter);
+    fprintf(file_pointer, "\t\t<img src=\"%s/%s\" alt=\"Dump %d\" width=\"1440\" height=\"480\">\n", 
+            svg_path, svg_name, dump_counter);
+
     fprintf(file_pointer, "\t</div>\n");
 
     fclose(file_pointer);
@@ -388,11 +358,3 @@ potential_error make_html(const char* filename, const char* svg_path, const char
 
     return OK;
 }
-// TODO
-
-/*
-    1) генерация HTML файла с дампом.
-    при этом дамп идёт друг за другом, то есть дополняет друг друга (svg) записывается вниз
-    2) автогенерация svg с уникальным названием svg-шки
-    3) таблица
-*/

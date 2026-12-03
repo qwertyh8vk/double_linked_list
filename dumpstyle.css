@@ -41,7 +41,7 @@ body {
     border: 1px solid #7c2b63;
 }
 
-.free {
+.free_elem {
     background-color: #2e7eb7;
     border: 1px solid #245782;
 }
@@ -51,7 +51,7 @@ body {
     border: 1px solid #0e3c6e;
 }
 
-.default {
+.default_elem {
     background-color: #497f4c;
     border: 1px solid #355E3B;
 }
